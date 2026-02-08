@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Booking Portal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+    </style>
+</head>
+<body class="bg-slate-50 dark:bg-slate-900 min-h-screen flex items-center justify-center p-6 transition-colors duration-200">
+
+    <div id="login-section" class="bg-white dark:bg-slate-800 p-10 rounded-3xl shadow-xl max-w-sm w-full transition-colors duration-200 relative overflow-hidden">
+        
+        <div class="h-32 w-full flex justify-center items-end mb-2 relative z-10">
+            <svg id="yeti-login" viewBox="0 0 120 120" class="w-32 h-32 transition-all duration-300">
+                <g class="yeti-body text-slate-200 dark:text-slate-600">
+                    <circle cx="60" cy="60" r="50" fill="currentColor"/>
+                    <circle cx="60" cy="105" r="50" fill="currentColor"/>
+                </g>
+                
+                <g class="yeti-face text-white dark:text-slate-800">
+                    <ellipse cx="60" cy="55" rx="35" ry="30" fill="currentColor"/>
+                </g>
+
+                <g id="yeti-eyes" class="transition-transform duration-100 ease-out">
+                    <circle cx="45" cy="50" r="8" fill="#1e293b"/>
+                    <circle id="eye-pupil-left" cx="47" cy="48" r="2.5" fill="white" class="transition-all duration-75"/>
+                    
+                    <circle cx="75" cy="50" r="8" fill="#1e293b"/>
+                    <circle id="eye-pupil-right" cx="77" cy="48" r="2.5" fill="white" class="transition-all duration-75"/>
+                </g>
+
+                <path id="yeti-mouth" d="M 50 70 Q 60 80 70 70" stroke="#1e293b" stroke-width="3" fill="none" stroke-linecap="round" class="transition-all duration-200"/>
+
+                <g id="yeti-hands" class="text-slate-300 dark:text-slate-500 transition-transform duration-300 ease-[cubic-bezier(0.175,0.885,0.32,1.275)]" style="transform: translateY(120px);">
+                    <path d="M 10 100 Q 30 60 50 50 L 40 40 Q 20 60 10 100 Z" fill="currentColor"/>
+                    <path d="M 110 100 Q 90 60 70 50 L 80 40 Q 100 60 110 100 Z" fill="currentColor"/>
+                    
+                    <circle cx="45" cy="45" r="12" fill="currentColor"/>
+                    <circle cx="75" cy="45" r="12" fill="currentColor"/>
+                </g>
+            </svg>
+        </div>
+
+        <h2 class="text-2xl font-bold text-slate-900 dark:text-white mb-6 text-center relative z-20">Admin Login</h2>
+        
+        <form onsubmit="handleLogin(event)" class="space-y-4 relative z-20">
+            <input type="text" id="username" placeholder="Username" required class="w-full p-4 bg-slate-50 dark:bg-slate-700 dark:text-white border border-slate-100 dark:border-slate-600 rounded-2xl outline-none focus:ring-2 focus:ring-blue-500">
+            <input type="password" id="password" placeholder="Password" required class="w-full p-4 bg-slate-50 dark:bg-slate-700 dark:text-white border border-slate-100 dark:border-slate-600 rounded-2xl outline-none focus:ring-2 focus:ring-blue-500">
+            <button type="submit" class="w-full py-4 bg-blue-600 text-white font-bold rounded-2xl hover:bg-blue-700 shadow-lg transition-all active:scale-95">Access Dashboard</button>
+        </form>
+    </div>
+
+    <div id="dashboard-section" class="hidden max-w-7xl w-full bg-white dark:bg-slate-800 rounded-3xl shadow-xl p-8 transition-colors duration-200">
+        <div class="flex justify-between items-center mb-8 border-b border-slate-100 dark:border-slate-700 pb-6">
+            <div>
+                <h2 class="text-2xl font-bold text-slate-900 dark:text-white">Admin Dashboard</h2>
+                <p class="text-sm text-slate-400 dark:text-slate-500">Manage portal resources and users</p>
+            </div>
+            <div class="flex gap-4">
+                <button onclick="toggleTheme()" class="p-2 rounded-full hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors" title="Toggle Dark Mode">
+                    <span id="theme-icon" class="text-lg">🌙</span>
+                </button>
+                <button onclick="logout()" class="px-6 py-2 bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-200 font-bold rounded-xl hover:bg-slate-200 dark:hover:bg-slate-600 transition-all">Logout</button>
+            </div>
+        </div>
+
+        <div class="flex gap-4 mb-6 border-b border-slate-100 dark:border-slate-700">
+            <button onclick="switchTab('bookings')" id="tab-bookings" class="px-4 py-2 font-bold text-blue-600 dark:text-blue-400 border-b-2 border-blue-600 dark:border-blue-400">Bookings</button>
+            <button onclick="switchTab('users')" id="tab-users" class="px-4 py-2 font-bold text-slate-400 dark:text-slate-500 border-b-2 border-transparent hover:text-slate-600 dark:hover:text-slate-300">Users</button>
+        </div>
+
+        <div id="view-bookings" class="overflow-x-auto">
+            <table class="w-full text-left">
+                <thead>
+                    <tr class="text-slate-400 dark:text-slate-500 text-xs uppercase tracking-widest border-b border-slate-100 dark:border-slate-700">
+                        <th class="pb-4 font-bold">User Information</th>
+                        <th class="pb-4 font-bold">Room</th>
+                        <th class="pb-4 font-bold">Start Date</th>
+                        <th class="pb-4 font-bold">Series End</th>
+                        <th class="pb-4 font-bold">Time Slot</th>
+                        <th class="pb-4 font-bold">Recurrence</th>
+                        <th class="pb-4 text-right font-bold">Action</th>
+                    </tr>
+                </thead>
+                <tbody id="admin-table-body" class="text-slate-700 dark:text-slate-300"></tbody>
+            </table>
+        </div>
+
+        <div id="view-users" class="hidden">
+            <div class="flex justify-end mb-4">
+                <button onclick="openModal('add-user-modal')" class="px-4 py-2 bg-green-600 text-white font-bold rounded-xl hover:bg-green-700 shadow-md transition-all active:scale-95">Add New User</button>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left">
+                    <thead>
+                        <tr class="text-slate-400 dark:text-slate-500 text-xs uppercase tracking-widest border-b border-slate-100 dark:border-slate-700">
+                            <th class="pb-4 font-bold">Student #</th>
+                            <th class="pb-4 font-bold">Name</th>
+                            <th class="pb-4 font-bold">Email</th>
+                            <th class="pb-4 font-bold text-center">Status</th>
+                            <th class="pb-4 text-right font-bold">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="users-table-body" class="text-slate-700 dark:text-slate-300"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div id="add-user-modal" class="fixed inset-0 bg-slate-900/60 dark:bg-black/70 backdrop-blur-sm hidden flex items-center justify-center p-4 z-40">
+        <div class="bg-white dark:bg-slate-800 rounded-3xl p-8 max-w-md w-full shadow-2xl transition-colors duration-200">
+            <h2 class="text-xl font-bold text-slate-900 dark:text-white mb-6">Add New User</h2>
+            <form onsubmit="handleAddUser(event)" class="space-y-4">
+                <input type="text" id="new-user-id" placeholder="Student Number" required class="w-full p-3 bg-slate-50 dark:bg-slate-700 dark:text-white border border-slate-200 dark:border-slate-600 rounded-xl outline-none">
+                <input type="text" id="new-user-first" placeholder="First Name" required class="w-full p-3 bg-slate-50 dark:bg-slate-700 dark:text-white border border-slate-200 dark:border-slate-600 rounded-xl outline-none">
+                <input type="text" id="new-user-last" placeholder="Last Name" required class="w-full p-3 bg-slate-50 dark:bg-slate-700 dark:text-white border border-slate-200 dark:border-slate-600 rounded-xl outline-none">
+                <input type="email" id="new-user-email" placeholder="Email Address" required class="w-full p-3 bg-slate-50 dark:bg-slate-700 dark:text-white border border-slate-200 dark:border-slate-600 rounded-xl outline-none">
+                <input type="password" id="new-user-password" placeholder="Temporary Password" required class="w-full p-3 bg-slate-50 dark:bg-slate-700 dark:text-white border border-slate-200 dark:border-slate-600 rounded-xl outline-none">
+                
+                <div class="flex items-center gap-2 pt-2">
+                    <input type="checkbox" id="new-user-boardroom" class="w-5 h-5 text-blue-600 rounded focus:ring-blue-500 border-gray-300">
+                    <label for="new-user-boardroom" class="text-sm font-bold text-slate-600 dark:text-slate-300">Grant Boardroom Access</label>
+                </div>
+                
+                <div class="flex gap-3 mt-6">
+                    <button type="button" onclick="closeModal('add-user-modal')" class="w-full py-3 bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 font-bold rounded-xl hover:bg-slate-200 dark:hover:bg-slate-600">Cancel</button>
+                    <button type="submit" class="w-full py-3 bg-green-600 text-white font-bold rounded-xl hover:bg-green-700">Create User</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="change-password-modal" class="fixed inset-0 bg-slate-900/60 dark:bg-black/70 backdrop-blur-sm hidden flex items-center justify-center p-4 z-40">
+        <div class="bg-white dark:bg-slate-800 rounded-3xl p-8 max-w-sm w-full shadow-2xl transition-colors duration-200">
+            <h2 class="text-xl font-bold text-slate-900 dark:text-white mb-2">Reset Password</h2>
+            <p id="password-target-user" class="text-sm text-slate-500 dark:text-slate-400 mb-6"></p>
+            <form onsubmit="handlePasswordChange(event)" class="space-y-4">
+                <input type="hidden" id="reset-user-id">
+                <input type="password" id="reset-new-password" placeholder="Enter New Password" required class="w-full p-3 bg-slate-50 dark:bg-slate-700 dark:text-white border border-slate-200 dark:border-slate-600 rounded-xl outline-none">
+                
+                <div class="flex gap-3 mt-6">
+                    <button type="button" onclick="closeModal('change-password-modal')" class="w-full py-3 bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 font-bold rounded-xl hover:bg-slate-200 dark:hover:bg-slate-600">Cancel</button>
+                    <button type="submit" class="w-full py-3 bg-blue-600 text-white font-bold rounded-xl hover:bg-blue-700">Update</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="custom-alert-modal" class="fixed inset-0 bg-slate-900/60 dark:bg-black/80 backdrop-blur-sm hidden flex items-center justify-center p-4 z-50">
+        <div class="bg-white dark:bg-slate-800 rounded-3xl p-6 max-w-sm w-full shadow-2xl transform transition-all scale-100">
+            <div id="alert-icon-container" class="w-12 h-12 rounded-full flex items-center justify-center mb-4 mx-auto">
+                <span id="alert-icon" class="text-2xl"></span>
+            </div>
+            <h3 id="alert-title" class="text-xl font-bold text-center text-slate-900 dark:text-white mb-2"></h3>
+            <p id="alert-message" class="text-center text-slate-500 dark:text-slate-400 mb-6 text-sm"></p>
+            <button onclick="closeAlert()" class="w-full py-3 bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 font-bold rounded-xl transition-colors">Okay</button>
+        </div>
+    </div>
+
+    <div id="custom-confirm-modal" class="fixed inset-0 bg-slate-900/60 dark:bg-black/80 backdrop-blur-sm hidden flex items-center justify-center p-4 z-50">
+        <div class="bg-white dark:bg-slate-800 rounded-3xl p-6 max-w-sm w-full shadow-2xl transform transition-all scale-100">
+            <div class="w-12 h-12 rounded-full bg-amber-100 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400 flex items-center justify-center mb-4 mx-auto">
+                <span class="text-2xl">⚠️</span>
+            </div>
+            <h3 class="text-xl font-bold text-center text-slate-900 dark:text-white mb-2">Are you sure?</h3>
+            <p id="confirm-message" class="text-center text-slate-500 dark:text-slate-400 mb-6 text-sm"></p>
+            <div class="flex gap-3">
+                <button onclick="closeConfirm()" class="flex-1 py-3 bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 font-bold rounded-xl transition-colors">Cancel</button>
+                <button id="confirm-btn-action" class="flex-1 py-3 bg-red-600 hover:bg-red-700 text-white font-bold rounded-xl transition-colors">Yes, Do it</button>
+            </div>
+        </div>
+    </div>
+
+<script>
+    // --- THEME LOGIC ---
+    function initTheme() {
+        if (localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark');
+            updateThemeIcon(true);
+        } else {
+            document.documentElement.classList.remove('dark');
+            updateThemeIcon(false);
+        }
+    }
+
+    function toggleTheme() {
+        const isDark = document.documentElement.classList.toggle('dark');
+        localStorage.setItem('theme', isDark ? 'dark' : 'light');
+        updateThemeIcon(isDark);
+    }
+
+    function updateThemeIcon(isDark) {
+        const themeIcon = document.getElementById('theme-icon');
+        if (themeIcon) { themeIcon.innerText = isDark ? '☀️' : '🌙'; }
+    }
+
+    // --- AVATAR ANIMATION LOGIC ---
+    function initAvatarAnimation() {
+        const usernameInput = document.getElementById('username');
+        const passwordInput = document.getElementById('password');
+        const handsGroup = document.getElementById('yeti-hands');
+        const pupils = [document.getElementById('eye-pupil-left'), document.getElementById('eye-pupil-right')];
+        const mouth = document.getElementById('yeti-mouth');
+
+        if (!usernameInput || !passwordInput) return;
+
+        // 1. WATCH USERNAME (EYE TRACKING)
+        usernameInput.addEventListener('input', (e) => {
+            const val = e.target.value.length;
+            const maxMove = 6; 
+            const percentage = Math.min(val / 20, 1); // Track first 20 chars
+            const moveX = (percentage * maxMove * 2) - maxMove; // -6 to +6
+            
+            pupils.forEach(pupil => {
+                pupil.setAttribute('transform', `translate(${moveX}, 0)`);
+            });
+        });
+
+        usernameInput.addEventListener('focus', () => {
+            mouth.setAttribute('d', 'M 50 70 Q 60 80 70 70'); // Smile
+        });
+
+        // 2. WATCH PASSWORD (COVER EYES)
+        passwordInput.addEventListener('focus', () => {
+            handsGroup.style.transform = 'translateY(0px)';
+            mouth.setAttribute('d', 'M 55 75 Q 60 75 65 75'); // Nervous
+        });
+
+        passwordInput.addEventListener('blur', () => {
+            handsGroup.style.transform = 'translateY(120px)';
+            mouth.setAttribute('d', 'M 50 70 Q 60 80 70 70'); // Reset
+        });
+    }
+
+    // --- POPUP SYSTEM (Replacements for Alert/Confirm) ---
+    function showAlert(title, message, isError = false) {
+        const modal = document.getElementById('custom-alert-modal');
+        const iconContainer = document.getElementById('alert-icon-container');
+        const icon = document.getElementById('alert-icon');
+        
+        document.getElementById('alert-title').innerText = title;
+        document.getElementById('alert-message').innerText = message;
+        
+        if (isError) {
+            iconContainer.className = "w-16 h-16 rounded-full flex items-center justify-center mb-4 mx-auto bg-red-50 dark:bg-red-900/30 text-red-600 dark:text-red-400";
+            icon.innerText = "❌";
+        } else {
+            iconContainer.className = "w-16 h-16 rounded-full flex items-center justify-center mb-4 mx-auto bg-green-50 dark:bg-green-900/30 text-green-600 dark:text-green-400";
+            icon.innerText = "✅";
+        }
+
+        modal.classList.remove('hidden');
+    }
+
+    function closeAlert() {
+        document.getElementById('custom-alert-modal').classList.add('hidden');
+    }
+
+    let confirmCallback = null;
+    function showConfirm(message, callback) {
+        document.getElementById('confirm-message').innerText = message;
+        document.getElementById('custom-confirm-modal').classList.remove('hidden');
+        
+        // Remove old listeners to prevent stacking
+        const btn = document.getElementById('confirm-btn-action');
+        const newBtn = btn.cloneNode(true);
+        btn.parentNode.replaceChild(newBtn, btn);
+        
+        newBtn.addEventListener('click', () => {
+            callback();
+            closeConfirm();
+        });
+    }
+
+    function closeConfirm() {
+        document.getElementById('custom-confirm-modal').classList.add('hidden');
+    }
+
+    // --- AUTH & SETUP ---
+    function logout() {
+        localStorage.removeItem('adminToken');
+        location.reload();
+    }
+
+    async function handleLogin(e) {
+        e.preventDefault();
+        const username = document.getElementById('username').value;
+        const password = document.getElementById('password').value;
+
+        try {
+            const response = await fetch('/api/admin/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username, password })
+            });
+
+            const data = await response.json();
+            if (data.success) {
+                localStorage.setItem('adminToken', data.token); 
+                document.getElementById('login-section').classList.add('hidden');
+                document.getElementById('dashboard-section').classList.remove('hidden');
+                loadBookings();
+            } else {
+                showAlert("Login Failed", "Invalid Admin Credentials", true);
+            }
+        } catch (error) { 
+            showAlert("Connection Error", "Could not connect to server.", true);
+        }
+    }
+
+    window.onload = () => {
+        initTheme(); // Load theme on start
+        initAvatarAnimation(); // Init the Yeti animation
+        
+        if (localStorage.getItem('adminToken')) {
+            document.getElementById('login-section').classList.add('hidden');
+            document.getElementById('dashboard-section').classList.remove('hidden');
+            loadBookings();
+        }
+    };
+
+    // --- TAB SWITCHING ---
+    function switchTab(tab) {
+        document.getElementById('view-bookings').classList.toggle('hidden', tab !== 'bookings');
+        document.getElementById('view-users').classList.toggle('hidden', tab !== 'users');
+        
+        document.getElementById('tab-bookings').className = tab === 'bookings' 
+            ? "px-4 py-2 font-bold text-blue-600 dark:text-blue-400 border-b-2 border-blue-600 dark:border-blue-400" 
+            : "px-4 py-2 font-bold text-slate-400 dark:text-slate-500 border-b-2 border-transparent hover:text-slate-600 dark:hover:text-slate-300";
+        
+        document.getElementById('tab-users').className = tab === 'users' 
+            ? "px-4 py-2 font-bold text-blue-600 dark:text-blue-400 border-b-2 border-blue-600 dark:border-blue-400" 
+            : "px-4 py-2 font-bold text-slate-400 dark:text-slate-500 border-b-2 border-transparent hover:text-slate-600 dark:hover:text-slate-300";
+
+        if (tab === 'users') loadUsers();
+        if (tab === 'bookings') loadBookings();
+    }
+
+    // --- BOOKINGS LOGIC ---
+    async function loadBookings() {
+        const body = document.getElementById('admin-table-body');
+        body.innerHTML = '<tr><td colspan="7" class="text-center py-12 text-slate-400 dark:text-slate-500">Loading reservations...</td></tr>';
+        const token = localStorage.getItem('adminToken');
+
+        try {
+            const response = await fetch('/api/admin/bookings', { headers: { 'Authorization': `Bearer ${token}` } });
+            if (response.status === 401 || response.status === 403) { 
+                showAlert("Session Expired", "Please login again.", true);
+                setTimeout(logout, 2000);
+                return; 
+            }
+
+            const bookings = await response.json();
+            if (bookings.length === 0) {
+                body.innerHTML = '<tr><td colspan="7" class="text-center py-12 text-slate-400 dark:text-slate-500">No bookings found.</td></tr>';
+                return;
+            }
+
+            body.innerHTML = '';
+            bookings.forEach(b => {
+                const isRec = b.recurrence !== 'none';
+                const recColor = isRec ? 'bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300' : 'bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-400';
+                
+                body.innerHTML += `
+                    <tr class="border-b border-slate-50 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors">
+                        <td class="py-5">
+                            <div class="font-bold text-slate-900 dark:text-white">${b.firstName} ${b.lastName}</div>
+                            <div class="text-xs text-slate-400 dark:text-slate-500">${b.email}</div>
+                        </td>
+                        <td class="py-5 font-semibold text-slate-600 dark:text-slate-300">${b.room}</td>
+                        <td class="py-5 text-slate-600 dark:text-slate-300 font-medium">${b.date}</td>
+                        <td class="py-5 text-slate-500 dark:text-slate-400 text-sm italic">${isRec ? b.endDate : '-'}</td>
+                        <td class="py-5"><span class="px-3 py-1 bg-green-50 dark:bg-green-900/40 text-green-700 dark:text-green-300 rounded-lg text-sm font-bold border border-green-100 dark:border-transparent">${b.start} - ${b.end}</span></td>
+                        <td class="py-5"><span class="px-3 py-1 ${recColor} rounded-lg text-xs font-bold uppercase">${b.recurrence}</span></td>
+                        <td class="py-5 text-right">
+                            <button onclick="deleteBooking('${b._id}')" class="px-4 py-2 text-red-500 dark:text-red-400 font-bold text-sm hover:bg-red-50 dark:hover:bg-red-900/20 rounded-xl transition-all">Delete</button>
+                        </td>
+                    </tr>`;
+            });
+        } catch (e) { body.innerHTML = '<tr><td colspan="7" class="text-center py-12 text-red-500">Failed to load data.</td></tr>'; }
+    }
+
+    function deleteBooking(id) {
+        showConfirm("Permanently delete this booking? This cannot be undone.", async () => {
+            const token = localStorage.getItem('adminToken');
+            await fetch(`/api/bookings/${id}`, { method: 'DELETE', headers: { 'Authorization': `Bearer ${token}` } });
+            loadBookings();
+        });
+    }
+
+    // --- USERS LOGIC ---
+    async function loadUsers() {
+        const body = document.getElementById('users-table-body');
+        body.innerHTML = '<tr><td colspan="5" class="text-center py-4 text-slate-400 dark:text-slate-500">Loading users...</td></tr>';
+        const token = localStorage.getItem('adminToken');
+
+        try {
+            const response = await fetch('/api/admin/users', { headers: { 'Authorization': `Bearer ${token}` } });
+            const users = await response.json();
+
+            body.innerHTML = '';
+            users.forEach(u => {
+                const statusClass = u.isBlocked ? 'bg-red-100 dark:bg-red-900/40 text-red-700 dark:text-red-300' : 'bg-green-100 dark:bg-green-900/40 text-green-700 dark:text-green-300';
+                const boardroomClass = u.hasBoardroomAccess ? 'bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300' : 'bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-400';
+
+                body.innerHTML += `
+                    <tr class="border-b border-slate-50 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors">
+                        <td class="py-4 font-bold text-slate-800 dark:text-slate-200">${u.studentNumber}</td>
+                        <td class="py-4 dark:text-slate-300">${u.firstName} ${u.lastName}</td>
+                        <td class="py-4 text-slate-500 dark:text-slate-400">${u.email}</td>
+                        <td class="py-4 text-center"><span class="px-2 py-1 ${statusClass} rounded-lg text-xs font-bold uppercase">${u.isBlocked ? 'Blocked' : 'Active'}</span></td>
+                        <td class="py-4 text-right space-x-2">
+                            <button onclick="toggleBoardroom('${u._id}')" class="px-3 py-1 text-xs font-bold ${boardroomClass} rounded-lg hover:opacity-80 transition-colors" title="Toggle Boardroom Access">${u.hasBoardroomAccess ? '💼 Access' : '💼 No Access'}</button>
+                            <button onclick="openPasswordModal('${u._id}', '${u.studentNumber}')" class="px-3 py-1 text-xs font-bold bg-blue-50 dark:bg-blue-900/40 text-blue-600 dark:text-blue-300 rounded-lg hover:bg-blue-100 dark:hover:bg-blue-900/60 transition-colors">Password</button>
+                            <button onclick="toggleBlockUser('${u._id}')" class="px-3 py-1 text-xs font-bold ${u.isBlocked ? 'bg-green-50 dark:bg-green-900/40 text-green-600 dark:text-green-300' : 'bg-orange-50 dark:bg-orange-900/40 text-orange-600 dark:text-orange-300'} rounded-lg hover:bg-opacity-80 transition-colors">${u.isBlocked ? 'Unblock' : 'Block'}</button>
+                            <button onclick="deleteUser('${u._id}')" class="px-3 py-1 text-xs font-bold bg-red-50 dark:bg-red-900/40 text-red-600 dark:text-red-300 rounded-lg hover:bg-red-100 dark:hover:bg-red-900/60 transition-colors">Delete</button>
+                        </td>
+                    </tr>`;
+            });
+        } catch (e) { body.innerHTML = '<tr><td colspan="5" class="text-center text-red-500">Error loading users.</td></tr>'; }
+    }
+
+    async function toggleBlockUser(id) {
+        const token = localStorage.getItem('adminToken');
+        await fetch(`/api/admin/users/${id}/block`, { method: 'PATCH', headers: { 'Authorization': `Bearer ${token}` } });
+        loadUsers();
+    }
+    
+    async function toggleBoardroom(id) {
+        const token = localStorage.getItem('adminToken');
+        await fetch(`/api/admin/users/${id}/boardroom`, { 
+            method: 'PATCH', 
+            headers: { 'Authorization': `Bearer ${token}` } 
+        });
+        loadUsers();
+    }
+
+    function deleteUser(id) {
+        showConfirm("Permanently delete this user? They will lose all access.", async () => {
+            const token = localStorage.getItem('adminToken');
+            await fetch(`/api/admin/users/${id}`, { method: 'DELETE', headers: { 'Authorization': `Bearer ${token}` } });
+            loadUsers();
+        });
+    }
+
+    // --- MODAL LOGIC ---
+    function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+    function openPasswordModal(id, studentNumber) {
+        document.getElementById('reset-user-id').value = id;
+        document.getElementById('password-target-user').innerText = `Target: Student #${studentNumber}`;
+        document.getElementById('reset-new-password').value = "";
+        openModal('change-password-modal');
+    }
+
+    async function handleAddUser(e) {
+        e.preventDefault();
+        const token = localStorage.getItem('adminToken');
+        const body = {
+            studentNumber: document.getElementById('new-user-id').value,
+            firstName: document.getElementById('new-user-first').value,
+            lastName: document.getElementById('new-user-last').value,
+            email: document.getElementById('new-user-email').value,
+            password: document.getElementById('new-user-password').value,
+            hasBoardroomAccess: document.getElementById('new-user-boardroom').checked
+        };
+
+        const res = await fetch('/api/admin/users', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+            body: JSON.stringify(body)
+        });
+
+        if (res.ok) {
+            closeModal('add-user-modal');
+            loadUsers();
+            e.target.reset(); // Clear form
+            showAlert("Success", "User added successfully.");
+        } else {
+            showAlert("Error", "Failed to add user. Student number may already exist.", true);
+        }
+    }
+
+    async function handlePasswordChange(e) {
+        e.preventDefault();
+        const token = localStorage.getItem('adminToken');
+        const userId = document.getElementById('reset-user-id').value;
+        const newPassword = document.getElementById('reset-new-password').value;
+
+        const res = await fetch(`/api/admin/users/${userId}/password`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+            body: JSON.stringify({ newPassword })
+        });
+
+        if (res.ok) {
+            showAlert("Success", "Password updated successfully.");
+            closeModal('change-password-modal');
+        } else {
+            showAlert("Error", "Failed to update password.", true);
+        }
+    }
+</script>
+</body>
+</html>

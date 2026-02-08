@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SACAP Booking Portal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .custom-scroll::-webkit-scrollbar { width: 4px; }
+        .custom-scroll::-webkit-scrollbar-track { background: #f1f1f1; }
+        .dark .custom-scroll::-webkit-scrollbar-track { background: #1e293b; }
+        .custom-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+        .dark .custom-scroll::-webkit-scrollbar-thumb { background: #475569; }
+    </style>
+</head>
+<body class="bg-slate-50 dark:bg-slate-900 min-h-screen flex flex-col items-center transition-colors duration-200">
+
+    <header class="w-full bg-white dark:bg-slate-800 shadow-sm px-6 py-4 flex justify-between items-center mb-8 hidden transition-colors duration-200" id="user-header">
+        <h1 class="text-xl font-bold text-slate-800 dark:text-white">SACAP Portal</h1>
+        <div class="flex items-center gap-4">
+            <span class="text-sm font-medium text-slate-500 dark:text-slate-400" id="user-greeting">Welcome, Student</span>
+            
+            <button onclick="toggleTheme()" class="p-2 rounded-full hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors" title="Toggle Dark Mode">
+                <span id="theme-icon" class="text-lg">🌙</span>
+            </button>
+
+            <button onclick="logout()" class="text-xs font-bold text-red-500 hover:text-red-700 dark:hover:text-red-400 transition-colors">Logout</button>
+        </div>
+    </header>
+
+    <div id="auth-screen" class="max-w-md w-full bg-white dark:bg-slate-800 p-8 rounded-3xl shadow-xl my-auto transition-colors duration-200 relative overflow-hidden">
+        
+        <div class="h-32 w-full flex justify-center items-end mb-2 relative z-10">
+            <svg id="yeti-login" viewBox="0 0 120 120" class="w-32 h-32 transition-all duration-300">
+                <g class="yeti-body text-slate-200 dark:text-slate-600">
+                    <circle cx="60" cy="60" r="50" fill="currentColor"/>
+                    <circle cx="60" cy="105" r="50" fill="currentColor"/>
+                </g>
+                
+                <g class="yeti-face text-white dark:text-slate-800">
+                    <ellipse cx="60" cy="55" rx="35" ry="30" fill="currentColor"/>
+                </g>
+
+                <g id="yeti-eyes" class="transition-transform duration-100 ease-out">
+                    <circle cx="45" cy="50" r="8" fill="#1e293b"/>
+                    <circle id="eye-pupil-left" cx="47" cy="48" r="2.5" fill="white" class="transition-all duration-75"/>
+                    
+                    <circle cx="75" cy="50" r="8" fill="#1e293b"/>
+                    <circle id="eye-pupil-right" cx="77" cy="48" r="2.5" fill="white" class="transition-all duration-75"/>
+                </g>
+
+                <path id="yeti-mouth" d="M 50 70 Q 60 80 70 70" stroke="#1e293b" stroke-width="3" fill="none" stroke-linecap="round" class="transition-all duration-200"/>
+
+                <g id="yeti-hands" class="text-slate-300 dark:text-slate-500 transition-transform duration-300 ease-[cubic-bezier(0.175,0.885,0.32,1.275)]" style="transform: translateY(120px);">
+                    <path d="M 10 100 Q 30 60 50 50 L 40 40 Q 20 60 10 100 Z" fill="currentColor"/>
+                    <path d="M 110 100 Q 90 60 70 50 L 80 40 Q 100 60 110 100 Z" fill="currentColor"/>
+                    
+                    <circle cx="45" cy="45" r="12" fill="currentColor"/>
+                    <circle cx="75" cy="45" r="12" fill="currentColor"/>
+                </g>
+            </svg>
+        </div>
+
+        <h2 class="text-2xl font-bold text-slate-900 dark:text-white mb-6 text-center relative z-20" id="auth-title">Student Login</h2>
+        
+        <form id="login-form" onsubmit="handleAuth(event, 'login')" class="space-y-4 relative z-20">
+            <input type="text" id="login-student-num" placeholder="Student Number" required class="w-full p-3 bg-slate-50 dark:bg-slate-700 dark:text-white border border-slate-200 dark:border-slate-600 rounded-xl outline-none focus:ring-2 focus:ring-blue-500">
+            <input type="password" id="login-password" placeholder="Password" required class="w-full p-3 bg-slate-50 dark:bg-slate-700 dark:text-white border border-slate-200 dark:border-slate-600 rounded-xl outline-none focus:ring-2 focus:ring-blue-500">
+            <button type="submit" class="w-full py-4 bg-blue-600 text-white font-bold rounded-2xl hover:bg-blue-700 shadow-lg transition-all active:scale-95">Login</button>
+            <p class="text-center text-sm text-slate-500 dark:text-slate-400 mt-4 cursor-pointer hover:text-blue-600 dark:hover:text-blue-400" onclick="toggleAuth()">Need an account? Register</p>
+        </form>
+
+        <form id="register-form" onsubmit="handleAuth(event, 'register')" class="space-y-4 hidden relative z-20">
+            <input type="text" id="reg-student-num" placeholder="Student Number" required class="w-full p-3 bg-slate-50 dark:bg-slate-700 dark:text-white border border-slate-200 dark:border-slate-600 rounded-xl outline-none">
+            <input type="text" id="reg-first-name" placeholder="First Name" required class="w-full p-3 bg-slate-50 dark:bg-slate-700 dark:text-white border border-slate-200 dark:border-slate-600 rounded-xl outline-none">
+            <input type="text" id="reg-last-name" placeholder="Last Name" required class="w-full p-3 bg-slate-50 dark:bg-slate-700 dark:text-white border border-slate-200 dark:border-slate-600 rounded-xl outline-none">
+            <input type="email" id="reg-email" placeholder="Email Address" required class="w-full p-3 bg-slate-50 dark:bg-slate-700 dark:text-white border border-slate-200 dark:border-slate-600 rounded-xl outline-none">
+            <input type="password" id="reg-password" placeholder="Create Password" required class="w-full p-3 bg-slate-50 dark:bg-slate-700 dark:text-white border border-slate-200 dark:border-slate-600 rounded-xl outline-none">
+            <button type="submit" class="w-full py-4 bg-green-600 text-white font-bold rounded-2xl hover:bg-green-700 shadow-lg transition-all active:scale-95">Register</button>
+            <p class="text-center text-sm text-slate-500 dark:text-slate-400 mt-4 cursor-pointer hover:text-green-600 dark:hover:text-green-400" onclick="toggleAuth()">Already have an account? Login</p>
+        </form>
+    </div>
+
+    <div id="main-app" class="max-w-7xl w-full text-center hidden">
+        
+        <div class="bg-white dark:bg-slate-800 p-6 rounded-3xl shadow-sm border border-slate-100 dark:border-slate-700 mb-12 text-left transition-colors duration-200">
+            <h2 class="text-xl font-bold text-slate-800 dark:text-white mb-4">My Bookings</h2>
+            
+            <div class="hidden md:block md:overflow-visible overflow-x-auto">
+                <table class="w-full text-sm">
+                    <thead>
+                        <tr class="text-slate-400 dark:text-slate-500 text-xs uppercase tracking-widest border-b border-slate-100 dark:border-slate-700">
+                            <th class="pb-3 text-left">Room</th>
+                            <th class="pb-3 text-left">Date</th>
+                            <th class="pb-3 text-left">Time</th>
+                            <th class="pb-3 text-left">Status</th>
+                            <th class="pb-3 text-right">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="my-bookings-table" class="text-slate-700 dark:text-slate-300"></tbody>
+                </table>
+            </div>
+
+            <div id="my-bookings-mobile" class="md:hidden space-y-4"></div>
+        </div>
+
+        <h1 id="main-heading" class="text-4xl font-extrabold text-slate-900 dark:text-white mb-4">Book a Space</h1>
+        <p id="sub-heading" class="text-slate-500 dark:text-slate-400 mb-8">Select a category to see available spaces.</p>
+        
+        <div id="category-view" class="flex flex-wrap justify-center gap-6">
+            
+            <div onclick="renderRooms('meeting')" class="group bg-white dark:bg-slate-800 w-64 p-10 rounded-3xl shadow-sm border border-slate-100 dark:border-slate-700 hover:shadow-xl hover:border-blue-200 dark:hover:border-blue-500 transition-all cursor-pointer flex flex-col items-center">
+                <div class="w-16 h-16 bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 rounded-2xl flex items-center justify-center mb-6"><span class="text-3xl">👥</span></div>
+                <h2 class="text-xl font-bold text-slate-800 dark:text-white">Meeting Room</h2>
+            </div>
+
+            <div onclick="renderRooms('counselling')" class="group bg-white dark:bg-slate-800 w-64 p-10 rounded-3xl shadow-sm border border-slate-100 dark:border-slate-700 hover:shadow-xl hover:border-green-200 dark:hover:border-green-500 transition-all cursor-pointer flex flex-col items-center">
+                <div class="w-16 h-16 bg-green-50 dark:bg-green-900/30 text-green-600 dark:text-green-400 rounded-2xl flex items-center justify-center mb-6"><span class="text-3xl">🛋️</span></div>
+                <h2 class="text-xl font-bold text-slate-800 dark:text-white">Counselling Room</h2>
+            </div>
+
+            <div onclick="renderRooms('classroom')" class="group bg-white dark:bg-slate-800 w-64 p-10 rounded-3xl shadow-sm border border-slate-100 dark:border-slate-700 hover:shadow-xl hover:border-purple-200 dark:hover:border-purple-500 transition-all cursor-pointer flex flex-col items-center">
+                <div class="w-16 h-16 bg-purple-50 dark:bg-purple-900/30 text-purple-600 dark:text-purple-400 rounded-2xl flex items-center justify-center mb-6"><span class="text-3xl">🎓</span></div>
+                <h2 class="text-xl font-bold text-slate-800 dark:text-white">Classrooms</h2>
+            </div>
+
+            <div id="boardroom-card" onclick="renderRooms('boardroom')" class="hidden group bg-white dark:bg-slate-800 w-64 p-10 rounded-3xl shadow-sm border border-slate-100 dark:border-slate-700 hover:shadow-xl hover:border-amber-200 dark:hover:border-amber-500 transition-all cursor-pointer flex flex-col items-center">
+                <div class="w-16 h-16 bg-amber-50 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400 rounded-2xl flex items-center justify-center mb-6"><span class="text-3xl">💼</span></div>
+                <h2 class="text-xl font-bold text-slate-800 dark:text-white">Boardroom</h2>
+            </div>
+
+        </div>
+
+        <div id="room-selection-view" class="hidden w-full">
+            <button onclick="showCategories()" class="mb-8 text-slate-400 dark:text-slate-500 hover:text-blue-600 dark:hover:text-blue-400 font-medium flex items-center mx-auto transition-colors">← Back to Categories</button>
+            <div id="rooms-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 justify-center justify-items-center"></div>
+        </div>
+    </div>
+
+    <div id="booking-modal" class="fixed inset-0 bg-slate-900/60 dark:bg-black/70 backdrop-blur-sm hidden flex items-center justify-center p-4 z-50">
+        <div class="bg-white dark:bg-slate-800 rounded-3xl p-8 max-w-md md:max-w-6xl w-full shadow-2xl overflow-hidden flex flex-col max-h-[95vh] transition-colors duration-200">
+            <h2 id="modal-title" class="text-2xl font-extrabold text-slate-900 dark:text-white mb-6 text-center">Book Room</h2>
+
+            <div class="overflow-y-auto pr-2 custom-scroll">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-2">1. Select Date</label>
+                            <input type="date" id="booking-date" onchange="refreshAvailability()" required class="w-full p-3 bg-slate-50 dark:bg-slate-700 dark:text-white border border-slate-200 dark:border-slate-600 rounded-xl outline-none focus:ring-2 focus:ring-blue-500 font-semibold text-slate-700">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-2">2. Start Time</label>
+                            <div id="start-time-grid" class="grid grid-cols-3 md:grid-cols-6 gap-2 justify-center min-h-[50px] relative"></div>
+                        </div>
+                    </div>
+
+                    <div class="space-y-4">
+                        <div id="end-time-section" class="opacity-40 pointer-events-none transition-opacity">
+                            <label class="block text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-2">3. End Time (Max 2h)</label>
+                            <div id="end-time-grid" class="grid grid-cols-2 md:grid-cols-4 gap-2 justify-center w-full mx-auto min-h-[50px] relative"></div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-2">4. Recurrence</label>
+                            <div class="grid grid-cols-3 gap-2">
+                                <button type="button" id="rec-none" onclick="setRecurrence('none', this)" class="rec-btn py-3 text-xs font-bold rounded-xl border border-blue-600 bg-blue-600 text-white">None</button>
+                                <button type="button" id="rec-daily" onclick="setRecurrence('daily', this)" class="rec-btn py-3 text-xs font-bold rounded-xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200">Daily</button>
+                                <button type="button" id="rec-weekly" onclick="setRecurrence('weekly', this)" class="rec-btn py-3 text-xs font-bold rounded-xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200">Weekly</button>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-2">5. Invite Students (Optional)</label>
+                            <div class="relative">
+                                <input type="text" id="invite-search" oninput="handleSearch(this.value)" placeholder="Search Name or Student #" class="w-full p-3 bg-slate-50 dark:bg-slate-700 dark:text-white border border-slate-200 dark:border-slate-600 rounded-xl outline-none focus:ring-2 focus:ring-blue-500 text-sm">
+                                <div id="search-results" class="hidden absolute w-full bg-white dark:bg-slate-800 border border-slate-100 dark:border-slate-600 rounded-xl mt-2 shadow-xl z-10 max-h-40 overflow-y-auto custom-scroll"></div>
+                            </div>
+                            <div id="invited-list" class="flex flex-wrap gap-2 mt-3 min-h-[10px]"></div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="mt-6 pt-4 border-t border-slate-100 dark:border-slate-700 flex flex-col gap-3">
+                <button id="confirm-btn" onclick="confirmBooking()" class="w-full py-4 bg-blue-600 text-white font-bold rounded-2xl hover:bg-blue-700 shadow-lg transition-all active:scale-95 disabled:bg-slate-400 dark:disabled:bg-slate-600 disabled:cursor-not-allowed">Confirm Booking</button>
+                <button onclick="closeModal()" class="w-full py-2 text-slate-400 dark:text-slate-500 font-semibold hover:text-slate-600 dark:hover:text-slate-300">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="custom-alert-modal" class="fixed inset-0 bg-slate-900/60 dark:bg-black/80 backdrop-blur-sm hidden flex items-center justify-center p-4 z-50">
+        <div class="bg-white dark:bg-slate-800 rounded-3xl p-6 max-w-sm w-full shadow-2xl transform transition-all scale-100">
+            <div id="alert-icon-container" class="w-12 h-12 rounded-full flex items-center justify-center mb-4 mx-auto">
+                <span id="alert-icon" class="text-2xl"></span>
+            </div>
+            <h3 id="alert-title" class="text-xl font-bold text-center text-slate-900 dark:text-white mb-2"></h3>
+            <p id="alert-message" class="text-center text-slate-500 dark:text-slate-400 mb-6 text-sm"></p>
+            <button onclick="closeAlert()" class="w-full py-3 bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 font-bold rounded-xl transition-colors">Okay</button>
+        </div>
+    </div>
+
+    <div id="custom-confirm-modal" class="fixed inset-0 bg-slate-900/60 dark:bg-black/80 backdrop-blur-sm hidden flex items-center justify-center p-4 z-50">
+        <div class="bg-white dark:bg-slate-800 rounded-3xl p-6 max-w-sm w-full shadow-2xl transform transition-all scale-100">
+            <div class="w-12 h-12 rounded-full bg-amber-100 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400 flex items-center justify-center mb-4 mx-auto">
+                <span class="text-2xl">⚠️</span>
+            </div>
+            <h3 class="text-xl font-bold text-center text-slate-900 dark:text-white mb-2">Are you sure?</h3>
+            <p id="confirm-message" class="text-center text-slate-500 dark:text-slate-400 mb-6 text-sm"></p>
+            <div class="flex gap-3">
+                <button onclick="closeConfirm()" class="flex-1 py-3 bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 font-bold rounded-xl transition-colors">Cancel</button>
+                <button id="confirm-btn-action" class="flex-1 py-3 bg-red-600 hover:bg-red-700 text-white font-bold rounded-xl transition-colors">Yes, Do it</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
